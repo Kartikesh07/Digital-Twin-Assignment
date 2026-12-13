@@ -1,0 +1,7 @@
+<linker>
+  <!-- GameObject.CreatePrimitive adds these colliders itself, so code stripping in player builds must keep them. -->
+  <assembly fullname="UnityEngine.PhysicsModule">
+    <type fullname="UnityEngine.CapsuleCollider" preserve="all" />
+    <type fullname="UnityEngine.SphereCollider" preserve="all" />
+  </assembly>
+</linker>

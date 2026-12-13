@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Factory digital twin</title>
+  <link rel="stylesheet" href="camera-feed.css">
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loading"><div id="loading-track"><div id="loading-bar"></div></div><p>Loading the factory…</p></div>
+
+  <aside id="feed" hidden aria-label="Camera stream">
+    <header>
+      <div>
+        <strong id="feed-camera"></strong>
+        <span id="feed-zone"></span>
+        <span id="feed-sample" hidden>Sample clip</span>
+      </div>
+      <button id="feed-close" type="button" aria-label="Close stream">×</button>
+    </header>
+    <div id="feed-screen"></div>
+  </aside>
+
+  <script src="streams.js"></script>
+  <script src="camera-feed.js"></script>
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    var bar = document.getElementById('loading-bar');
+    createUnityInstance(document.getElementById('unity-canvas'), {
+      dataUrl: 'Build/{{{ DATA_FILENAME }}}',
+      frameworkUrl: 'Build/{{{ FRAMEWORK_FILENAME }}}',
+      codeUrl: 'Build/{{{ CODE_FILENAME }}}',
+      streamingAssetsUrl: 'StreamingAssets',
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}}
+    }, function (progress) {
+      bar.style.width = Math.round(progress * 100) + '%';
+    }).then(function () {
+      document.getElementById('loading').hidden = true;
+    }).catch(function (message) {
+      document.querySelector('#loading p').textContent = 'Could not load: ' + message;
+    });
+  </script>
+</body>
+</html>
