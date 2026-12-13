@@ -169,3 +169,6 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+
+# README images are stored directly, so they always show on GitHub.
+docs/screenshots/** -filter -diff -merge -text

@@ -1,53 +1,115 @@
 # Factory digital twin (Unity 6, URP)
 
-A digital twin of a factory in Pune, built from the supplied `factory_.fbx` model.
+A digital twin of a factory in Pune, built from the supplied `factory_.fbx` model with Unity `6000.7.0f1` (LTS) and the
+Universal Render Pipeline. The model provided is a factory, so the zones are factory areas (machining, assembly,
+warehouse, loading bay and so on).
+
+![Overview: the factory with its roof on](docs/screenshots/01-overview.png)
+
+## Setup
+
+You need:
+
+- Unity `6000.7.0f1`
+- [Node.js](https://nodejs.org), for the data simulator (no packages to install)
+- [Git LFS](https://git-lfs.com), because the model and videos are stored with it
+
+Clone with Git LFS installed. GitHub's **Download ZIP** leaves the large files out.
+
+```
+git lfs install
+git clone https://github.com/Kartikesh07/Digital-Twin-Assignment.git
+```
 
 ## Run
 
-1. Start the data simulator (needs [Node.js](https://nodejs.org)): `Tools/CncSimulator/start-simulator.cmd`
-2. Open the project in Unity `6000.7.0f1`, open `Assets/Scenes/FactoryRoof.unity` and press Play.
+1. **Start the data simulator and leave its window open:** run `Tools/CncSimulator/start-simulator.cmd`
+   (or `node Tools/CncSimulator/server.js`).
+2. Open the project in Unity and open `Assets/Scenes/FactoryRoof.unity`.
+3. Press **Play**.
 
-For a web build (using the `DigitalTwin` web template), put the output in `Builds/Web`, run
-`python Tools/serve-web.py` and open <http://127.0.0.1:8780>.
+The header of the overview card reads **Live** once the data is arriving. **The simulator is required:** without it the
+factory figures stay blank and the card says "Waiting for data". The weather still loads.
 
-The machine, sensor and people figures are simulated, and the clock beside them is the simulated shift time.
+## Where the data comes from
 
-## Heatmap
+| Data | Source | How it arrives |
+| --- | --- | --- |
+| Weather | [Open-Meteo](https://open-meteo.com) public API, real and current | HTTP with `UnityWebRequest`, every 10 minutes |
+| Machines, sensors, people | The included simulator, standing in for a plant server | WebSocket on `ws://127.0.0.1:8765`, one simulated minute every 1.5 s |
 
-Press **Heatmap** to colour the floor, green through amber to red, by one of three measures:
+The Unity app only receives and displays the factory data, so a real server sending the same messages could replace the
+simulator. The message format is described in [Tools/CncSimulator/README.md](Tools/CncSimulator/README.md).
+
+## Walkthrough
+
+Controls: **left click** to select, **right drag** to orbit, **scroll** to zoom, **Home** to go back outside.
+
+### 1. Home view
+
+The building with its roof on. The overview card shows factory OEE, the live weather, indoor sensors, people on site and
+footfall by hour. Its **Production** tab shows units made, power and machine status.
+
+### 2. Roof-lift view
+
+Click the building. A timeline animation lifts the roof off, the interior lights come on and the interior panel appears,
+with the light switch and every zone. **Home** plays the animation backwards.
+
+![Interior with the roof lifted](docs/screenshots/02-interior.png)
+
+### 3. Zone views
+
+Click a zone on the floor, its label or its row in the interior panel. The camera flies to it and its card opens. Click
+a machine for its own figures, and drag **Replay shift** to look back.
+
+![CNC Machining zone](docs/screenshots/03-zone.png)
+
+The **People** tab shows occupancy against capacity, peak hour, footfall by hour and the occupancy trend.
+
+![People tab of a zone](docs/screenshots/04-zone-people.png)
+
+### 4. CCTV viewpoints
+
+Press the camera icon on the interior panel or on a zone's card. There are 15 viewpoints, each with its own position,
+pitch, yaw and lens. In the web build, the stream panel opens beside the view.
+
+![Camera view with its stream panel](docs/screenshots/05-camera.jpg)
+
+### 5. Heatmap
+
+Press **Heatmap** to colour the floor, green through amber to red:
 
 - **OEE**: each CNC machine and assembly cell, over the shift so far.
 - **Temperature**: CNC spindle temperature and the hottest robot motor. Red is at or over the warning limit.
 - **People**: each zone by how full it is. The data counts people per zone, not where they stand.
 
-It arrives as a wave from the middle of the floor. Trouble spots ripple and stand under a column of light, and in
-**People** each zone fills like a liquid to the share of its capacity. The panel names the worst one and marks where
-every machine or zone sits on the scale.
+![OEE heatmap](docs/screenshots/06-heatmap-oee.png)
 
-It follows the live data, and the replayed minute inside a zone. Camera views and What-if show the floor without it.
+![People heatmap](docs/screenshots/07-heatmap-people.png)
 
-## What-if
+### 6. What-if
 
 Press **What-if** to try things without touching the live view. Switch off CNC machines, assembly cells or the air
-compressor, and look 30 minutes, 2 hours or to the end of the shift ahead. The panel shows factory OEE against "no
-change", what happens down the line, and what is affected first. Switched-off machines turn grey on the floor and
-waiting ones amber. **Reset** starts again from the present minute, **Exit to live** leaves.
+compressor, and look 30 minutes, 2 hours or to the end of the shift ahead. The panel compares factory OEE with "no
+change", shows what happens down the line and what is affected first.
 
-The simulator works it out (`Tools/CncSimulator/whatif.js`): two copies of the factory start from the same minute, one
-with the switches applied. Its random numbers are seeded, so the difference comes from what was switched. **Restart a
-simulator that was already running** so that it can answer.
+![What-if with three CNC machines off](docs/screenshots/08-what-if.png)
 
-The results are only as good as the simulation, which is not calibrated against a real factory. OEE here counts good
-output in the time looked ahead, so it differs from the shift-to-date figure in the live view.
+The simulator works it out (`Tools/CncSimulator/whatif.js`) from two copies of the factory that start at the same minute,
+one with the switches applied. The results are only as good as the simulation, which is not calibrated against a real
+factory. OEE here counts good output in the time looked ahead, so it differs from the shift-to-date figure.
 
-## Weather
+## Requirements and where they are
 
-The weather is live, from the free [Open-Meteo](https://open-meteo.com) API (no key needed), and is refreshed every
-10 minutes.
+Scripts are in `Assets/FactoryRoof/` unless a path says otherwise.
 
-**The location is fixed to Pune (18.52 N, 73.86 E)**, where the factory is taken to be. It does not follow the
-viewer's location. To move it, change `Place` and the coordinates and time zone in `Url` in
-`Assets/FactoryRoof/Zones/WeatherService.cs`.
+| Requirement | Where to see it | Main code |
+| --- | --- | --- |
+| 1. Home view: roof on, footfall, occupancy, sensors | Press Play | `Zones/OverviewCard.cs`, `Zones/OverviewData.cs` |
+| 2. Roof lift by timeline, interior lighting and panel, reversible | Click the building, then **Home** | `OpenFactoryRoofOnClick.cs`, `Resources/RoofLift.playable`, `Zones/InteriorLighting.cs`, `Zones/InteriorPanel.cs` |
+| 3. Zone views: occupancy, peak hours, graphs | Click a zone, then **People** | `Zones/ZoneController.cs`, `Zones/ZoneCard.cs`, `Zones/ZoneDefinition.cs` |
+| 4. CCTV viewpoints and `ON_CameraFeed_CLICK` | Camera icon | `Zones/ZoneCameraAngle.cs`, `Zones/ZoneEvents.cs`, `Zones/CameraFeed.jslib` |
+| 5. Live weather on the overview | Overview card, **Site** tab | `Zones/WeatherService.cs` |
 
 ## CCTV streams
 
@@ -55,10 +117,23 @@ Opening a camera raises `ON_CameraFeed_CLICK` on the web page with `{ zoneId, zo
 raises `ON_CameraFeed_CLOSE`. The page then shows the stream listed for that camera id in
 `Assets/WebGLTemplates/DigitalTwin/streams.js`.
 
-No real camera addresses were supplied, so **each of the 15 cameras plays a sample clip rendered from the 3D model**
-(`Assets/WebGLTemplates/DigitalTwin/streams/`), marked "Sample clip" on the page. These are not real footage, and they
-are not in step with the live data. To use real cameras, replace the entries in `streams.js` with a video file, an
-HLS address the browser can play, or an embeddable player page. A camera left out of the list opens no panel.
+No real camera addresses were supplied, so **each camera plays a sample clip rendered from the 3D model**, marked
+"Sample clip" on the page. These are not real footage and are not in step with the live data. To use real cameras,
+replace the entries in `streams.js` with a video file, an HLS address the browser can play, or an embeddable player page.
 
 The stream panel is part of the web page, so it appears in the web build only. In the Unity editor the two events are
 written to the Console.
+
+## Weather location
+
+**The location is fixed to Pune (18.52 N, 73.86 E)**, where the factory is taken to be. It does not follow the viewer's
+location. To move it, change `Place` and the coordinates and time zone in `Url` in
+`Assets/FactoryRoof/Zones/WeatherService.cs`.
+
+## Web build
+
+Needs the Web Build Support module and [Python](https://www.python.org).
+
+1. In Unity, build for **Web** into `Builds/Web`. The project uses its own `DigitalTwin` web template.
+2. Start the simulator.
+3. Run `python Tools/serve-web.py` and open <http://127.0.0.1:8780>.
