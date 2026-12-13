@@ -108,7 +108,7 @@ namespace FactoryZones
             origin = new Vector3(area.center.x, level, area.center.z);
             reach = new Vector2(area.extents.x, area.extents.z).magnitude + 1f;
 
-            field = new Material(Resources.Load<Shader>("HeatField"));
+            field = new Material(Resources.Load<Shader>("Shaders/HeatField"));
             field.SetColor("_Good", ZoneTheme.Green);
             field.SetColor("_Warn", ZoneTheme.Amber);
             field.SetColor("_Bad", ZoneTheme.Red);
@@ -117,7 +117,7 @@ namespace FactoryZones
             field.SetFloat("_MaxRadius", reach);
             floor = Sheet(factory, "Heatmap", Plane(factory, area, level), field);
 
-            beam = new Material(Resources.Load<Shader>("HeatBeam"));
+            beam = new Material(Resources.Load<Shader>("Shaders/HeatBeam"));
             tube = Tube(32);
             for (int i = 0; i < Units; i++) beams[i] = Sheet(factory, "HeatBeam", tube, beam);
 

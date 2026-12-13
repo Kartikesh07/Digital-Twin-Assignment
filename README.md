@@ -25,7 +25,7 @@ git clone https://github.com/Kartikesh07/Digital-Twin-Assignment.git
 
 1. **Start the data simulator and leave its window open:** run `Tools/CncSimulator/start-simulator.cmd`
    (or `node Tools/CncSimulator/server.js`).
-2. Open the project in Unity and open `Assets/Scenes/FactoryRoof.unity`.
+2. Open the project in Unity and open `Assets/FactoryTwin/Scenes/FactoryTwin.unity`.
 3. Press **Play**.
 
 The header of the overview card reads **Live** once the data is arriving. **The simulator is required:** without it the
@@ -43,7 +43,7 @@ simulator. The message format is described in [Tools/CncSimulator/README.md](Too
 
 ## Walkthrough
 
-Controls: **left click** to select, **right drag** to orbit, **scroll** to zoom, **Home** to go back outside.
+Controls: **left click** to select, **right drag** to orbit, **scroll** to zoom, **Esc** to step back, **arrow keys** to move between zones or cameras, **Home** to go back outside.
 
 ### 1. Home view
 
@@ -101,15 +101,15 @@ factory. OEE here counts good output in the time looked ahead, so it differs fro
 
 ## Requirements and where they are
 
-Scripts are in `Assets/FactoryRoof/` unless a path says otherwise.
+Paths are under `Assets/FactoryTwin/`. How it all fits together is in the [technical design](docs/TECHNICAL_DESIGN.md).
 
 | Requirement | Where to see it | Main code |
 | --- | --- | --- |
-| 1. Home view: roof on, footfall, occupancy, sensors | Press Play | `Zones/OverviewCard.cs`, `Zones/OverviewData.cs` |
-| 2. Roof lift by timeline, interior lighting and panel, reversible | Click the building, then **Home** | `OpenFactoryRoofOnClick.cs`, `Resources/RoofLift.playable`, `Zones/InteriorLighting.cs`, `Zones/InteriorPanel.cs` |
-| 3. Zone views: occupancy, peak hours, graphs | Click a zone, then **People** | `Zones/ZoneController.cs`, `Zones/ZoneCard.cs`, `Zones/ZoneDefinition.cs` |
-| 4. CCTV viewpoints and `ON_CameraFeed_CLICK` | Camera icon | `Zones/ZoneCameraAngle.cs`, `Zones/ZoneEvents.cs`, `Zones/CameraFeed.jslib` |
-| 5. Live weather on the overview | Overview card, **Site** tab | `Zones/WeatherService.cs` |
+| 1. Home view: roof on, footfall, occupancy, sensors | Press Play | `Scripts/Runtime/UI/Panels/OverviewCard.cs`, `Scripts/Runtime/Data/OverviewData.cs` |
+| 2. Roof lift by timeline, interior lighting and panel, reversible | Click the building, then **Home** | `Scripts/Runtime/Building/OpenFactoryRoofOnClick.cs`, `Resources/Timelines/RoofLift.playable`, `Scripts/Runtime/Building/InteriorLighting.cs` |
+| 3. Zone views: occupancy, peak hours, graphs | Click a zone, then **People** | `Scripts/Runtime/Zones/ZoneController.cs`, `Scripts/Runtime/UI/Panels/ZoneCard.cs`, `Scripts/Runtime/Zones/ZoneDefinition.cs` |
+| 4. CCTV viewpoints and `ON_CameraFeed_CLICK` | Camera icon | `Scripts/Runtime/Cameras/ZoneCameraAngle.cs`, `Scripts/Runtime/Zones/ZoneEvents.cs`, `Plugins/WebGL/CameraFeed.jslib` |
+| 5. Live weather on the overview | Overview card, **Site** tab | `Scripts/Runtime/Data/WeatherService.cs` |
 
 ## CCTV streams
 
@@ -128,7 +128,7 @@ written to the Console.
 
 **The location is fixed to Pune (18.52 N, 73.86 E)**, where the factory is taken to be. It does not follow the viewer's
 location. To move it, change `Place` and the coordinates and time zone in `Url` in
-`Assets/FactoryRoof/Zones/WeatherService.cs`.
+`Assets/FactoryTwin/Scripts/Runtime/Data/WeatherService.cs`.
 
 ## Web build
 

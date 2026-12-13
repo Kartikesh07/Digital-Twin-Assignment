@@ -18,7 +18,7 @@ Start it before (or after) pressing Play in Unity. Needs [Node.js](https://nodej
     start-simulator.cmd
 
 or `node server.js [port] [secondsPerSimulatedMinute]`. It listens on `ws://127.0.0.1:8765`,
-which is also set in `Assets/FactoryRoof/Zones/TelemetryFeed.cs`. To point Unity elsewhere, set the
+which is also set in `Assets/FactoryTwin/Scripts/Runtime/Data/TelemetryFeed.cs`. To point Unity elsewhere, set the
 `FACTORY_FEED_URL` environment variable.
 
 ## Messages
@@ -29,4 +29,4 @@ sends a new `history`.
 
     { "type": "frame", "frames": [ { "minute": 1046, "occupancy": 8, "entries": [..], "machines": [..], "assembly": {..}, "quality": {..}, "packaging": {..}, "warehouse": {..}, "dispatch": {..}, "utilities": {..}, "office": {..} } ] }
 
-The machine and cell fields are listed in `Assets/FactoryRoof/Zones/TelemetryFrame.cs`.
+The machine and cell fields are listed in `Assets/FactoryTwin/Scripts/Runtime/Data/TelemetryFrame.cs`.

@@ -17,7 +17,7 @@ internal sealed class RoofFader
 
     public RoofFader(params Transform[] roots)
     {
-        var shader = Resources.Load<Shader>("RoofFade");
+        var shader = Resources.Load<Shader>("Shaders/RoofFade");
         foreach (Transform root in roots)
         {
             if (root == null) continue;

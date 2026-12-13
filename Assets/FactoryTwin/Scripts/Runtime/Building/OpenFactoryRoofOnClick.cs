@@ -14,7 +14,7 @@ public sealed class OpenFactoryRoofOnClick : MonoBehaviour
 {
     private enum State { Closed, Opening, Open, Closing }
 
-    private const string TimelineResource = "RoofLift";
+    private const string TimelineResource = "Timelines/RoofLift";
     private const float OpenSeconds = 3.2f;
     private const float CloseSeconds = 2.6f;
     // Shares of the way: the roof starts to fade, is gone, and the interior starts to come alive.
